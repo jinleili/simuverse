@@ -248,7 +248,7 @@ impl SimuverseApp {
         } else {
             self.app_surface.queue.submit(Some(encoder.finish()));
         }
-        output.present();
+        self.app_surface.queue.present(output);
 
         self.update_setting();
     }

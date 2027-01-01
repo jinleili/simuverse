@@ -235,20 +235,20 @@ fn generate_pipeline(
 ) -> wgpu::RenderPipeline {
     let vertex_attr_array =
         wgpu::vertex_attr_array![0 => Float32x2, 1 => Float32x2, 2 => Float32, 3 => Float32];
-    let buffers: Vec<wgpu::VertexBufferLayout> = if is_bufferless {
-        vec![]
+    let buffers: &[Option<wgpu::VertexBufferLayout>] = if is_bufferless {
+        &[]
     } else {
-        vec![
-            wgpu::VertexBufferLayout {
+        &[
+            Some(wgpu::VertexBufferLayout {
                 array_stride: 4 * 6,
                 step_mode: wgpu::VertexStepMode::Instance,
                 attributes: &vertex_attr_array,
-            },
-            wgpu::VertexBufferLayout {
+            }),
+            Some(wgpu::VertexBufferLayout {
                 array_stride: 2 * 4,
                 step_mode: wgpu::VertexStepMode::Vertex,
                 attributes: &wgpu::vertex_attr_array![4 => Float32x2],
-            },
+            }),
         ]
     };
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -257,7 +257,7 @@ fn generate_pipeline(
         vertex: wgpu::VertexState {
             module: shader,
             entry_point: Some(entry_points.0),
-            buffers: &buffers,
+            buffers,
             compilation_options: Default::default(),
         },
         fragment: Some(wgpu::FragmentState {

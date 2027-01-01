@@ -17,6 +17,7 @@ pub struct EguiLayer {
     pub ctx: egui::Context,
     egui_state: egui_winit::State,
     egui_renderer: egui_wgpu::Renderer,
+    textures_to_free: Vec<egui::TextureId>,
     egui_repaint: i32,
     // compose egui ui layer to frame buffer
     composer: BufferlessFullscreenNode,
@@ -63,6 +64,7 @@ impl EguiLayer {
             ctx,
             egui_state,
             egui_renderer,
+            textures_to_free: Vec::new(),
             egui_repaint: 2,
             composer,
         }
@@ -90,6 +92,11 @@ impl EguiLayer {
         egui_app: &mut ControlPanel,
         encoder: &mut wgpu::CommandEncoder,
     ) -> Option<Vec<wgpu::CommandBuffer>> {
+        // 上一帧已提交，现在可以安全销毁该帧使用过的纹理。
+        for id in self.textures_to_free.drain(..) {
+            self.egui_renderer.free_texture(&id);
+        }
+
         if self.egui_repaint <= 0 {
             return None;
         }
@@ -100,15 +107,17 @@ impl EguiLayer {
             egui_app.ui_contents(ui);
         });
         let clipped_primitives = self.ctx.tessellate(full_output.shapes, app.scale_factor);
-        let textures_delta = full_output.textures_delta;
+        let mut textures_delta = full_output.textures_delta;
         let screen_descriptor = egui_wgpu::ScreenDescriptor {
             size_in_pixels: [app.config.width, app.config.height],
             pixels_per_point: app.scale_factor,
         };
         let egui_cmd_bufs = {
-            for (id, image_delta) in &textures_delta.set {
-                self.egui_renderer
-                    .update_texture(&app.device, &app.queue, *id, image_delta);
+            for (id, image_deltas) in textures_delta.set.drain() {
+                for image_delta in image_deltas {
+                    self.egui_renderer
+                        .update_texture(&app.device, &app.queue, id, &image_delta);
+                }
             }
             self.egui_renderer.update_buffers(
                 &app.device,
@@ -140,9 +149,7 @@ impl EguiLayer {
                 .render(&mut rpass, &clipped_primitives, &screen_descriptor);
         }
 
-        for id in &textures_delta.free {
-            self.egui_renderer.free_texture(id);
-        }
+        self.textures_to_free.extend(textures_delta.free.drain());
 
         Some(egui_cmd_bufs)
     }

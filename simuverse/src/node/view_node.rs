@@ -176,13 +176,13 @@ impl ViewNode {
 
         let default_layout_attributes = T::vertex_attributes(0);
         let vertex_buffer_layouts = if let Some(layouts) = attributes.vertex_buffer_layouts {
-            layouts
+            layouts.into_iter().map(Some).collect()
         } else if core::mem::size_of::<T>() > 0 {
-            vec![wgpu::VertexBufferLayout {
+            vec![Some(wgpu::VertexBufferLayout {
                 array_stride: core::mem::size_of::<T>() as wgpu::BufferAddress,
                 step_mode: wgpu::VertexStepMode::Vertex,
                 attributes: &default_layout_attributes,
-            }]
+            })]
         } else {
             vec![]
         };

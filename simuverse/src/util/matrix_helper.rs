@@ -1,3 +1,5 @@
+use glam::camera::rh::proj::directx::{orthographic, perspective};
+
 // 将[-1, 1]的矩形空间映射到刚好填充整个视口
 pub fn perspective_fullscreen_mvp(viewport: glam::Vec2) -> (glam::Mat4, glam::Mat4) {
     let (p_matrix, vm_matrix, factor) = perspective_mvp(viewport);
@@ -8,7 +10,7 @@ pub fn perspective_fullscreen_mvp(viewport: glam::Vec2) -> (glam::Mat4, glam::Ma
 
 pub fn perspective_mvp(viewport: glam::Vec2) -> (glam::Mat4, glam::Mat4, (f32, f32, f32)) {
     let fovy: f32 = 75.0 / 180.0 * core::f32::consts::PI;
-    let p_matrix = glam::Mat4::perspective_rh(fovy, viewport.x / viewport.y, 0.1, 100.0);
+    let p_matrix = perspective(fovy, viewport.x / viewport.y, 0.1, 100.0);
 
     let factor = fullscreen_factor(viewport, fovy);
     let vm_matrix = glam::Mat4::from_translation(glam::vec3(0.0, 0.0, factor.0));
@@ -44,7 +46,6 @@ pub fn fullscreen_factor(viewport: glam::Vec2, fovy: f32) -> (f32, f32, f32) {
 pub fn ortho_mvp(viewport_size: glam::Vec2) -> [[f32; 4]; 4] {
     let fovy: f32 = 75.0 / 180.0 * core::f32::consts::PI;
     let factor = fullscreen_factor(viewport_size, fovy);
-    let p_matrix =
-        glam::Mat4::orthographic_rh(-factor.1, factor.1, -factor.2, factor.2, -100.0, 100.0);
+    let p_matrix = orthographic(-factor.1, factor.1, -factor.2, factor.2, -100.0, 100.0);
     (p_matrix * glam::Mat4::IDENTITY).to_cols_array_2d()
 }

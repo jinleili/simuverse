@@ -141,7 +141,8 @@ impl ControlPanel {
         self.top_bar_ui(ui);
 
         let window = egui::Window::new(" Settings")
-            .id(egui::Id::new("particles_window_options")) // required since we change the title
+            .id(egui::Id::unique("particles_window_options")) // required since we change the title
+            .constrain_to(ui.available_rect_before_wrap())
             .resizable(false)
             .collapsible(true)
             .title_bar(true)
