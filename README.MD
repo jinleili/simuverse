@@ -34,6 +34,15 @@ _Need Chrome 113+ or [Chrome Canary](https://jinleili.github.io/learn-wgpu-zh/#å
 cargo run-wasm
 ```
 
+## Web release
+
+The web build requires WebGPU. Install the `wasm32-unknown-unknown` Rust target,
+`wasm-bindgen-cli` matching `Cargo.lock`, Binaryen (`wasm-opt`), and Brotli.
+Run `./build-wasm.sh` to generate `wasm/simuverse.js`, the optimized
+`wasm/simuverse_bg.wasm`, and its Brotli-compressed copy `simuverse_bg.wasm.br`.
+The JavaScript loads `simuverse_bg.wasm` directly. Keep the generated
+`assets/preprocessed-wgsl/` and `assets/cloth_500x500.png` available to the app.
+
 ## License
 
 Licensed under the [MIT License](https://github.com/jinleili/simuverse/blob/main/LICENSE.MIT).

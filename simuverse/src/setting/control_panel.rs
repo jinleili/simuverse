@@ -6,6 +6,19 @@ use alloc::{borrow::ToOwned, string::String, vec};
 use app_surface::AppSurface;
 use egui::{CollapsingHeader, Color32, Context, Ui};
 
+fn project_link(ui: &mut Ui, label: &str) {
+    const URL: &str = "https://github.com/jinleili/simuverse";
+    if !ui.hyperlink_to(label, URL).clicked() {
+        return;
+    }
+    #[cfg(target_arch = "wasm32")]
+    if let Some(window) = web_sys::window() {
+        let _ = window.open_with_url_and_target_and_features(URL, "_blank", "noopener");
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    webbrowser::open(URL).unwrap();
+}
+
 pub struct ControlPanel {
     pub setting: SettingObj,
     panel_frame: egui::Frame,
@@ -200,12 +213,7 @@ impl ControlPanel {
         egui::Panel::top("simuverse_top_bar").show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.visuals_mut().button_frame = false;
-                if ui
-                    .hyperlink_to(" Wgpu Simuverse", "https://github.com/jinleili/simuverse")
-                    .clicked()
-                {
-                    webbrowser::open("https://github.com/jinleili/simuverse").unwrap();
-                }
+                project_link(ui, " Wgpu Simuverse");
                 ui.separator();
                 for (name, anchor) in menu_items.into_iter() {
                     if ui
@@ -218,12 +226,7 @@ impl ControlPanel {
 
                 // 将布局设置为靠右对齐
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui
-                        .hyperlink_to("GitHub", "https://github.com/jinleili/simuverse")
-                        .clicked()
-                    {
-                        webbrowser::open("https://github.com/jinleili/simuverse").unwrap();
-                    }
+                    project_link(ui, "GitHub");
                 });
             });
         });

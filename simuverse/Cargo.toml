@@ -15,21 +15,23 @@ app-surface = "=1.14.1"
 bytemuck = { version = "1.22", features = ["derive", "min_const_generics"] }
 
 egui = { version = "0.37", default-features = false }
-egui_extras = { version = "0.37", package = "egui_extras" }
-egui-wgpu = { version = "0.37", package = "egui-wgpu" }
+egui_extras = { version = "0.37", default-features = false }
+# Web 只使用 WebGPU，避免 egui-wgpu 默认启用 WebGL 及其着色器编译器。
+egui-wgpu = { version = "0.37", default-features = false, features = [
+    "fragile-send-sync-non-atomic-wasm",
+    "macos-window-resize-jitter-fix",
+] }
 egui-winit = { version = "0.37", package = "egui-winit", default-features = false }
 # egui = { git = "https://github.com/emilk/egui", rev = "773232b", default-features = false }
 # egui_extras = { git = "https://github.com/emilk/egui", rev = "773232b", package = "egui_extras" }
 # egui-wgpu = { git = "https://github.com/emilk/egui", package = "egui-wgpu", rev = "773232b", default-features = false }
 # egui-winit = { git = "https://github.com/emilk/egui", package = "egui-winit", rev = "773232b", default-features = false }
 
-webbrowser = { version = "1.0.1" }
 # 与 egui 中使用的版本对齐
 winit = { version = "0.30.12", default-features = false }
 raw-window-handle = "0.6"
 wgpu = "=30.0.2"
 glam = "0.33.12"
-env_logger = "0.11"
 log = "0.4"
 parking_lot = "0.12"
 rand = "0.9"
@@ -37,7 +39,9 @@ image = { version = "*", default-features = false, features = ["png"] }
 cfg-if = "1"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+env_logger = "0.11"
 pollster = "0.4"
+webbrowser = "1.0.1"
 # truck dependencies
 instant = { version = "0.1.13", features = ["now"] }
 rustc-hash = { version = "2.1", default-features = false }
@@ -51,22 +55,17 @@ truck-polymesh = { version = "0.6" }
 getrandom = { version = "0.3.4", default-features = false, features = [
     "wasm_js",
 ] }
-instant = { version = "0.1.13", default-features = false, features = [
-    "now",
-    "wasm-bindgen",
-] }
 console_error_panic_hook = "0.1.7"
 console_log = "1.0"
 fern = "0.7"
 js-sys = { version = "0.3.107", default-features = false }
-reqwest = "0.12"
 wasm-bindgen = "=0.2.130"
 wasm-bindgen-futures = "0.4.80"
 web-sys = { version = "0.3.107", default-features = false, features = [
     "Document",
     "Location",
     "HtmlCanvasElement",
-    "Url",
+    "Response",
     "Window",
     "XmlHttpRequest",
 ] }

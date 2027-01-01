@@ -15,16 +15,20 @@ pub struct AnyTexture {
 }
 
 #[cfg(target_arch = "wasm32")]
-pub async fn get_web_img(img_name: &str) -> Result<Vec<u8>, reqwest::Error> {
-    let url = reqwest::Url::parse(&format!(
-        "{}assets/{}",
-        super::application_root_dir(),
-        img_name,
-    ))
-    .unwrap();
-    let data = reqwest::get(url).await?.bytes().await?.to_vec();
+pub async fn get_web_img(img_name: &str) -> Result<Vec<u8>, wasm_bindgen::JsValue> {
+    use wasm_bindgen::JsCast;
+    use wasm_bindgen_futures::JsFuture;
 
-    Ok(data)
+    let url = format!("{}assets/{img_name}", super::application_root_dir());
+    let window = web_sys::window().expect("无法获取浏览器窗口");
+    let response = JsFuture::from(window.fetch_with_str(&url))
+        .await?
+        .dyn_into::<web_sys::Response>()?;
+    if !response.ok() {
+        return Err(format!("加载 {url} 失败，HTTP {}", response.status()).into());
+    }
+    let data = JsFuture::from(response.array_buffer()?).await?;
+    Ok(js_sys::Uint8Array::new(&data).to_vec())
 }
 
 #[allow(dead_code)]
@@ -36,8 +40,8 @@ pub async fn from_path(
 ) -> (AnyTexture, Sampler) {
     #[cfg(target_arch = "wasm32")]
     let img = {
-        let bytes = get_web_img(image_path).await;
-        image::load_from_memory_with_format(&bytes.unwrap(), image::ImageFormat::Png).unwrap()
+        let bytes = get_web_img(image_path).await.expect("无法加载贴图");
+        image::load_from_memory_with_format(&bytes, image::ImageFormat::Png).unwrap()
     };
     #[cfg(not(target_arch = "wasm32"))]
     let img = {
